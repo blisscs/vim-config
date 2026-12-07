@@ -54,6 +54,8 @@ Plug 'junegunn/fzf.vim'
 Plug 'morhetz/gruvbox'
  " Coc autocompletion plugin
 Plug 'neoclide/coc.nvim', {'branch': 'release'}
+" Snippet collection - expanded and navigated via coc-snippets
+Plug 'honza/vim-snippets'
 " Airline status line - enhanced status bar with many features
 Plug 'vim-airline/vim-airline'
 " Show marks in sign column
@@ -73,8 +75,13 @@ let g:coc_global_extensions = [
   \ 'coc-html',
   \ 'coc-css',
   \ 'coc-yaml',
-  \ 'coc-terraform'
+  \ 'coc-terraform',
+  \ 'coc-snippets'
   \ ]
+
+" Snippet placeholder navigation: <Tab> next, <S-Tab> previous
+let g:coc_snippet_next = '<Tab>'
+let g:coc_snippet_prev = '<S-Tab>'
 
 " Fern configuration
 " Show hidden files by default in fern
@@ -85,8 +92,15 @@ let g:fern#default_hidden=1
  nnoremap <leader>t :Fern . -drawer -toggle<cr>
 
  " Coc key mappings
-  inoremap <silent><expr> <TAB> pumvisible() ? "\<C-n>" : <SID>check_back_space() ? "\<TAB>" : coc#refresh()
- inoremap <expr><S-TAB> pumvisible() ? "\<C-p>" : "\<C-h>"
+ " <Tab>: next completion item, else expand snippet / jump to next placeholder
+ inoremap <silent><expr> <TAB>
+       \ coc#pum#visible() ? coc#pum#next(1) :
+       \ coc#expandableOrJumpable() ? "\<C-r>=coc#rpc#request('doKeymap', ['snippets-expand-jump',''])\<CR>" :
+       \ <SID>check_back_space() ? "\<TAB>" : coc#refresh()
+ " <S-Tab>: previous completion item, else jump to previous placeholder
+ inoremap <silent><expr> <S-TAB>
+       \ coc#pum#visible() ? coc#pum#prev(1) :
+       \ coc#jumpable() ? "\<C-r>=coc#rpc#request('snippetPrev', [])\<CR>" : "\<C-h>"
 
  function! s:check_back_space() abort
    let col = col('.') - 1
@@ -95,7 +109,7 @@ let g:fern#default_hidden=1
 
  inoremap <silent><expr> <c-space> coc#refresh()
 
-  inoremap <silent><expr> <cr> pumvisible() ? coc#_select_confirm() : "\<C-g>u\<CR>\<c-r>=coc#on_enter()\<CR>"
+  inoremap <silent><expr> <cr> coc#pum#visible() ? coc#pum#confirm() : "\<C-g>u\<CR>\<c-r>=coc#on_enter()\<CR>"
 
  nmap <silent> [g <Plug>(coc-diagnostic-prev)
  nmap <silent> ]g <Plug>(coc-diagnostic-next)
