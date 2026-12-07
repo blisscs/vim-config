@@ -79,9 +79,9 @@ let g:coc_global_extensions = [
   \ 'coc-snippets'
   \ ]
 
-" Snippet placeholder navigation: <Tab> next, <S-Tab> previous
-let g:coc_snippet_next = '<Tab>'
-let g:coc_snippet_prev = '<S-Tab>'
+" Snippet placeholder navigation: <C-j> next, <C-k> previous
+let g:coc_snippet_next = '<C-j>'
+let g:coc_snippet_prev = '<C-k>'
 
 " Fern configuration
 " Show hidden files by default in fern
@@ -92,15 +92,15 @@ let g:fern#default_hidden=1
  nnoremap <leader>t :Fern . -drawer -toggle<cr>
 
  " Coc key mappings
- " <Tab>: next completion item, else expand snippet / jump to next placeholder
+ " <Tab>/<S-Tab>: cycle completion items
  inoremap <silent><expr> <TAB>
        \ coc#pum#visible() ? coc#pum#next(1) :
-       \ coc#expandableOrJumpable() ? "\<C-r>=coc#rpc#request('doKeymap', ['snippets-expand-jump',''])\<CR>" :
        \ <SID>check_back_space() ? "\<TAB>" : coc#refresh()
- " <S-Tab>: previous completion item, else jump to previous placeholder
- inoremap <silent><expr> <S-TAB>
-       \ coc#pum#visible() ? coc#pum#prev(1) :
-       \ coc#jumpable() ? "\<C-r>=coc#rpc#request('snippetPrev', [])\<CR>" : "\<C-h>"
+ inoremap <silent><expr> <S-TAB> coc#pum#visible() ? coc#pum#prev(1) : "\<C-h>"
+ " <C-j>: expand snippet or jump to next placeholder (<C-k> jumps back
+ " while a snippet is active, via g:coc_snippet_prev)
+ imap <C-j> <Plug>(coc-snippets-expand-jump)
+ vmap <C-j> <Plug>(coc-snippets-select)
 
  function! s:check_back_space() abort
    let col = col('.') - 1
